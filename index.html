@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omar Rady, networks and machine learning</title>
+<meta name="description" content="Portfolio of Omar Rady, a Networks engineering student at the German University in Cairo building machine learning systems.">
+<meta name="theme-color" content="#1b201a">
+<meta property="og:title" content="Omar Rady, networks and machine learning">
+<meta property="og:description" content="Intrusion detection, reinforcement learning for base station placement, and LLM agents.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b201a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23e0b84c' stroke-width='4' stroke-dasharray='47 16' transform='rotate(-90 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Doto:wght@700;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+
+<section class="title-screen" id="top" aria-label="Title screen">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="spores" aria-hidden="true"></canvas>
+  <div class="title-content">
+    <h1>Omar Rady</h1>
+    <p class="lede">Networks engineering student in Cairo. I build machine learning systems that spot intrusions, place base stations and look things up before they answer.</p>
+    <nav class="menu" aria-label="Main menu">
+      <a href="#about">About me</a>
+      <a href="#projects">Projects</a>
+      <a href="#workbench">Workbench</a>
+      <a href="#research">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#certificates">Certificates</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</section>
+
+<header class="bar">
+  <a class="bar-name" href="#top">Omar Rady</a>
+  <nav aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#workbench">Workbench</a>
+    <a href="#research">Research</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#certificates">Certificates</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="bar-menu" href="#top">Menu</a>
+</header>
+
+<main>
+  <section class="about wrap" id="about">
+    <div class="note">
+      <h2>About me</h2>
+      <p>I'm Omar, an engineering student majoring in Networks at the German University in Cairo.</p>
+      <p>Most of what I build sits where <span class="signal">networks meet machine learning</span>: an intrusion detector that explains its own alerts, reinforcement learning agents that decide where a base station should go, and LLM agents that fetch live data instead of guessing.</p>
+      <p>I also teach. I've tutored IGCSE physics since 2023 and helped run first-year programming labs at GUC. It shapes how I work: a model should be able to say why, not only yes or no.</p>
+    </div>
+    <dl class="vitals">
+      <div><dt>GPA at GUC</dt><dd><b class="signal">1.44</b> On the German scale, where lower is better</dd></div>
+      <div><dt>IGCSE average</dt><dd><b class="signal">99.4%</b> Cairo Manara International School</dd></div>
+      <div><dt>Languages</dt><dd>Arabic (native), English (fluent), German (B1)</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="projects">
+    <h2>Projects</h2>
+    <p class="intro">Pick an item from the pack to inspect it.</p>
+    <div class="pack">
+      <div class="slots" id="slots"></div>
+      <div class="panels" id="panels">
+
+        <article class="item" id="item-sentinel" data-name="Network Sentinel">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 11v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M14 24h5l3-8 5 15 3-7h4"/></svg>
+          <h3>Network Sentinel</h3>
+          <p class="made">Python, Scikit-Learn, Streamlit</p>
+          <p>An intrusion detection system that works in layers. An Isolation Forest flags traffic that looks wrong, including attacks nobody has labelled yet. A Random Forest then names the type of attack.</p>
+          <ul>
+            <li><span class="signal">93% overall accuracy across 37,792 network samples</span></li>
+            <li>A reasoning engine explains each threat, such as denial of service or surveillance probing</li>
+            <li>Live dashboard that charts traffic and rejects malformed data</li>
+          </ul>
+          <p class="links"><a class="btn" href="https://network-anomaly-detection-gubbdeqjyfyoit9cksu6xe.streamlit.app/">Open live app</a><a class="btn alt" href="https://github.com/RadyAi-data/Network-Anomaly-Detection">View code</a></p>
+        </article>
+
+        <article class="item" id="item-iot" data-name="Sensor network">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="20" width="20" height="20"/><path d="M19 40v5M24 40v5M29 40v5M14 26H9M14 34H9M34 26h5M34 34h5M19 26h10v8H19z"/><path d="M17 14a10 10 0 0 1 14 0M12 9a17 17 0 0 1 24 0"/></svg>
+          <h3>Smart temperature monitor</h3>
+          <p class="made">Python, TCP sockets, threads, ESP32, ESP8266, ThingsBoard</p>
+          <p>Two microcontrollers send temperature and humidity over Wi-Fi to a server I wrote. It checks each reading against a safe range and replies at once, so each board can set its warning LED.</p>
+          <ul>
+            <li><span class="signal">Multithreaded TCP server that handles each device on its own thread</span></li>
+            <li>Live web dashboard with charts, alarms and limits you can change while it runs</li>
+            <li>A background queue forwards readings to the ThingsBoard cloud, so a slow upload never delays a sensor</li>
+          </ul>
+        </article>
+
+        <article class="item" id="item-agents" data-name="AI agents">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="7" width="22" height="34" rx="2"/><path d="M29 7V2M18 13h12v8H18zM18 27h2M23 27h2M28 27h2M18 33h2M23 33h2M28 33h2"/></svg>
+          <h3>AI autonomous agents</h3>
+          <p class="made">Python, SmolAgents, OpenAI API, Serper API</p>
+          <p>LLM agents that reason in several steps and search the web for current information, so they aren't stuck at a model's training cutoff.</p>
+          <ul>
+            <li><span class="signal">A music agent that finds playlists for a mood or occasion</span></li>
+            <li><span class="signal">A travel agent that looks up flights, hotel ratings and activities</span></li>
+            <li>Custom tool wrappers and structured prompts keep the output predictable</li>
+          </ul>
+          <p class="links"><a class="btn" href="https://github.com/RadyAi-data/AI-Autonomous-Agents">View code</a></p>
+        </article>
+
+        <article class="item" id="item-heart" data-name="Heart risk">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 15h36v26H6zM17 15V8h14v7"/><path d="M24 21v14M17 28h14"/></svg>
+          <h3>Heart disease risk assessment</h3>
+          <p class="made">Python, Scikit-Learn, Joblib, Streamlit</p>
+          <p>Enter clinical vitals such as blood pressure, cholesterol and thallium stress results, and get an instant estimate of cardiovascular risk.</p>
+          <ul>
+            <li><span class="signal">End-to-end pipeline, from raw data to a deployed web app</span></li>
+            <li>The same preprocessing runs in training and in the app</li>
+            <li>Built for education, not for diagnosis</li>
+          </ul>
+          <p class="links"><a class="btn" href="https://heart-disease-prediction-9hgxhxmkyxb3mk4tddhexk.streamlit.app/">Open live app</a><a class="btn alt" href="https://github.com/RadyAi-data/Heart-disease-prediction">View code</a></p>
+        </article>
+
+        <article class="item" id="item-door" data-name="Door Dash">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 43V5h24v38M6 43h36"/><path d="M17 11h14v10H17zM17 27h14v10H17z"/><circle cx="32.500" cy="24" r="1"/></svg>
+          <h3>Door Dash</h3>
+          <p class="made">Java, JavaFX</p>
+          <p>A turn-based strategy board game for two players, raced across a 100-cell grid with a shuffled card deck.</p>
+          <ul>
+            <li><span class="signal">Object-oriented engine with an MVC split between rules and rendering</span></li>
+            <li>Animated JavaFX interface with layered transitions and sound</li>
+            <li>Boards and characters load from CSV files at runtime</li>
+          </ul>
+          <p class="links"><a class="btn" href="https://drive.google.com/drive/folders/1gB50bupfIosy5FH1sKRMyO1IZBl9ochc?usp=sharing">Watch the demo</a><a class="btn alt" href="https://github.com/RadyAi-data/Door-Dash">View code</a></p>
+        </article>
+
+        <article class="item" id="item-beam" data-name="Ball and beam">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 31 43 21M24 26l-8 16h16z"/><circle cx="33" cy="16" r="6"/></svg>
+          <h3>Ball and beam balancing</h3>
+          <p class="made">MATLAB, Simulink. Team of four, System Control course</p>
+          <p>Keep a ball at a chosen point on a tilting beam. Left alone the system is unstable, so we designed PD and lead-lag controllers and tuned them against overshoot and settling-time targets.</p>
+          <ul>
+            <li><span class="signal">Took an unstable plant to a stable one that meets its targets</span></li>
+            <li>Checked with root locus, Bode and Routh-Hurwitz analysis</li>
+          </ul>
+          <p class="links"><a class="btn" href="#workbench">Tune it on the workbench</a></p>
+        </article>
+
+        <article class="item" id="item-nn" data-name="Neural network">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 14 24 9M11 14l13 15M11 34 24 9M11 34l13-5M11 34l13 5M24 9l13 15M24 29l13-5M24 39l13-15"/><circle cx="10" cy="14" r="4"/><circle cx="10" cy="34" r="4"/><circle cx="24" cy="8" r="4"/><circle cx="24" cy="25" r="4"/><circle cx="24" cy="41" r="4"/><circle cx="38" cy="24" r="4"/></svg>
+          <h3>Handwritten digit network</h3>
+          <p class="made">Python, PyTorch. Math 5, Numerical Methods</p>
+          <p>A neural network that reads handwritten digits from the MNIST dataset, built to find out which training choices matter.</p>
+          <ul>
+            <li><span class="signal">Compares networks with zero, one and two hidden layers</span></li>
+            <li>Tests ReLU against tanh, several learning rates, weight decay, and full-batch against mini-batch training</li>
+            <li>Tuned on 10,000 validation images, with the test set used once at the end</li>
+          </ul>
+        </article>
+
+        <article class="item" id="item-huffman" data-name="Signal codec">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24c4-18 8-18 12 0s8 18 12 0"/><path d="M28 24h4v-9h4v18h4v-9h4"/><path d="M4 42h40" stroke-dasharray="3 4"/></svg>
+          <h3>Signal compression chain</h3>
+          <p class="made">MATLAB. Group project, Communication Theory</p>
+          <p>Simulates a digital link from end to end: sample a signal, quantize it, compress it with Huffman coding, then decode and rebuild it.</p>
+          <ul>
+            <li><span class="signal">Huffman coding stays above 98% efficient from 2 to 64 levels</span></li>
+            <li>Checks that every decoded level matches the one sent</li>
+            <li>Compares ways to rebuild the signal, from simple hold to linear and spline interpolation</li>
+          </ul>
+        </article>
+
+        <article class="item" id="item-ship" data-name="Late shipments">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 15 24 6l18 9v19l-18 9-18-9zM6 15l18 9 18-9M24 24v19M15 10.500l18 9"/></svg>
+          <h3>Late shipment prediction</h3>
+          <p class="made">Python, Scikit-Learn, Pandas. Team project, Random Signals and Noise</p>
+          <p>Predicts which of 10,999 online orders will arrive late, and tests whether the differences between models are real or luck.</p>
+          <ul>
+            <li><span class="signal">Naive Bayes worked out from Bayes' rule, matching Scikit-Learn to rounding error</span></li>
+            <li>The best model, a decision tree, reached 67.5% test accuracy against a 59.7% baseline</li>
+            <li>PCA, added noise and a McNemar test to compare models fairly</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench-section" id="workbench">
+    <div class="wrap">
+      <h2>Workbench</h2>
+      <p class="intro">This is the ball and beam model from my control project, running live. Grab the ball, drag it along the beam and let go to see the controller bring it back. Then adjust the two gains until it settles within both targets.</p>
+      <div class="bench">
+        <div class="bench-view">
+          <svg id="beam" viewBox="0 0 640 170" role="group" aria-label="Ball on a tilting beam"></svg>
+          <svg id="plot" role="img" aria-label="Ball position over eight seconds"></svg>
+        </div>
+        <div class="bench-controls">
+          <div class="gain"><label for="kp">Proportional gain, Kp</label><output id="kpOut" for="kp"></output><input id="kp" type="range" min="1" max="60" step="0.01" value="31.69"></div>
+          <div class="gain"><label for="kd">Derivative gain, Kd</label><output id="kdOut" for="kd"></output><input id="kd" type="range" min="0" max="30" step="0.01" value="11.48"></div>
+          <div class="presets" role="group" aria-label="Load a design">
+            <button type="button" data-kp="1" data-kd="0">No controller</button>
+            <button type="button" data-kp="31.69" data-kd="11.48">First design</button>
+            <button type="button" data-kp="25.69" data-kd="17.48">Tuned design</button>
+          </div>
+          <dl class="readout">
+            <div id="rOver"><dt>Overshoot, target 20% or less</dt><dd></dd></div>
+            <div id="rSettle"><dt>Settling time, target 2.5 s or less</dt><dd></dd></div>
+          </dl>
+          <p id="verdict" role="status"></p>
+          <button class="btn" type="button" id="replay">Drop the ball again</button>
+        </div>
+      </div>
+      <noscript><p>The workbench needs JavaScript to run.</p></noscript>
+    </div>
+  </section>
+
+  <section class="wrap research" id="research">
+    <div>
+      <h2>Research</h2>
+      <p class="big">Where should a base station go so that everyone on campus gets a good signal?</p>
+      <p>As a full-time research intern at GUC in July and August 2026, I studied <span class="signal">base station placement on four campus buildings using reinforcement learning</span>.</p>
+      <p>I worked with two kinds of agent. DQN picks from a fixed set of actions, while DDPG can move through a continuous space.</p>
+      <p>I co-authored a manuscript on the work. It is in preparation: we are revising it and retraining the models before submitting to a conference.</p>
+    </div>
+    <figure class="campus">
+      <canvas id="campus" role="img" aria-label="3D model of the GUC campus: four pinwheel-shaped buildings, A to D, with courtyards between their wings, and round lecture halls beside building B"></canvas>
+      <div class="presets" id="campusViews" role="group" aria-label="Choose a building">
+        <button type="button" data-view="all">Whole campus</button>
+        <button type="button" data-view="A" aria-label="Building A">A</button>
+        <button type="button" data-view="B" aria-label="Building B">B</button>
+        <button type="button" data-view="C" aria-label="Building C">C</button>
+        <button type="button" data-view="D" aria-label="Building D">D</button>
+      </div>
+      <label class="turn">Turn <input id="campusTurn" type="range" min="-180" max="180" value="-29"></label>
+      <figcaption>Real building outlines, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Drag to turn, or pick a building. Base stations and users are placed for illustration, not from our results.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="experience">
+    <h2>Experience</h2>
+    <ol class="seasons">
+      <li><p class="when">Summer 2026</p><div><h3>Research intern, GUC</h3><p class="made">Full-time, July to August 2026</p><p>Researched optimal base station placement with DDPG and DQN, and co-authored a manuscript on the work.</p></div></li>
+      <li><p class="when">Fall 2025</p><div><h3>Junior teaching assistant, CS1, GUC</h3><p class="made">September to December 2025</p><p>Assisted in lab sessions, helped students write and debug code, and explained the logic behind each problem.</p></div></li>
+      <li><p class="when">2025 to now</p><div><h3>IEEE GUC Student Branch</h3><p class="made">Creative Design Committee, previously Applied AI Committee</p><p>Took part in AI workshops and technical projects before moving to creative design.</p></div></li>
+      <li><p class="when">2023 to now</p><div><h3>Physics tutor</h3><p class="made">Private tutoring, IGCSE and O Level</p><p>Teach problem-solving and exam strategy, with personal feedback on each student's work.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="skills">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <div><dt>Programming</dt><dd>Python, Java, SQL, MATLAB, Assembly</dd></div>
+      <div><dt>Networking</dt><dd><span class="signal">TCP socket programming, multithreading</span>, client and server design</dd></div>
+      <div><dt>Embedded and IoT</dt><dd><span class="signal">Arduino, ESP32, ESP8266</span>, temperature and humidity sensors, ThingsBoard</dd></div>
+      <div><dt>Machine learning</dt><dd><span class="signal">Scikit-Learn, PyTorch, Pandas, NumPy</span>, Plotly, linear and logistic regression, random forest, clustering, isolation forest, anomaly detection, feature engineering</dd></div>
+      <div><dt>Reinforcement learning</dt><dd><span class="signal">DQN, DDPG</span></dd></div>
+      <div><dt>AI systems</dt><dd><span class="signal">LLM agents, tool use</span>, prompt engineering, REST API integration</dd></div>
+      <div><dt>Tools</dt><dd>Git, GitHub, VS Code, Jupyter, Microsoft Office</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="certificates">
+    <h2>Certificates</h2>
+    <div class="certs">
+      <button type="button" class="cert-photo" id="openCert" aria-label="Enlarge the Sprints and Microsoft certificate">
+        <img src="assets/sprints-certificate.webp" width="1200" height="847" loading="lazy" alt="Certificate for Omar Osama Ahmed Rady: Sprints x Microsoft Summer Camp, AI and Machine Learning, 40 hours">
+      </button>
+      <ul class="cert-list">
+        <li><h3>AI and Machine Learning Summer Camp</h3><p><span class="signal">Sprints and Microsoft, 40 hours</span></p><a href="https://sprints.ai/en-eg/journeys/learning/1320/90149128/view-certificate">Verify certificate</a></li>
+        <li><h3>AWS AI &amp; ML Scholars Program</h3><p><span class="signal">Amazon Web Services</span></p><a href="https://www.udacity.com/certificate/e/5e0031f8-3847-11f1-a509-63ce45cf6fa5">Verify certificate</a></li>
+        <li><h3>DeepLearning.AI short courses</h3><p>Building and Evaluating Advanced RAG, Improving Accuracy of LLM Applications, LangChain for LLM Application Development, ChatGPT Prompt Engineering for Developers</p></li>
+        <li><h3>GUC coursework</h3><p>Introduction to AI, Introduction to Cybersecurity, Probability and Statistics, Data Structures and Algorithms</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap contact" id="contact">
+  <h2>Get in touch</h2>
+  <p><a class="mail" href="mailto:radyomar01@gmail.com">radyomar01@gmail.com</a></p>
+  <p class="links">
+    <a class="btn" href="assets/Omar-Rady-CV.pdf">Open my CV</a>
+    <button class="btn alt" type="button" id="copyMail">Copy email</button>
+    <a class="btn alt" href="https://github.com/RadyAi-data">GitHub</a>
+    <a class="btn alt" href="https://www.linkedin.com/in/omar-rady-33a68039b/">LinkedIn</a>
+  </p>
+</footer>
+
+<button type="button" class="listen-btn" id="listen" aria-pressed="false">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28"/><circle class="fill" id="ring" cx="32" cy="32" r="28" pathLength="100"/><path class="ear" d="M23 28a9 9 0 0 1 18 0c0 7-6 7-6 13a5 5 0 0 1-9 2M28 28a4 4 0 0 1 8 0c0 3-3 3-3 6"/></svg>
+  <span>Listen mode<small>Highlight key facts</small></span>
+</button>
+
+<dialog id="certDialog" aria-label="Sprints and Microsoft certificate">
+  <img src="assets/sprints-certificate.webp" width="1200" height="847" loading="lazy" alt="Certificate for Omar Osama Ahmed Rady: Sprints x Microsoft Summer Camp, AI and Machine Learning, 40 hours">
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<script src="scene.js"></script>
+<script src="script.js"></script>
+<script src="campus-data.js"></script>
+<script src="campus.js"></script>
+</body>
+</html>
