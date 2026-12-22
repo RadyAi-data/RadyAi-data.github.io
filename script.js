@@ -49,95 +49,196 @@ function simulate(kp, kd) {
   const f = x => [x[1], x[2], x[3], 1 - a0 * x[0] - a1 * x[1] - A2 * x[2] - A3 * x[3]];
   const add = (x, k, h) => x.map((v, i) => v + k[i] * h);
   let x = [0, 0, 0, 0], peak = 0, settled = 0;
-  const y = [], acc = [], N = Math.round(SPAN / DT);
+  const y = [], N = Math.round(SPAN / DT);
   for (let n = 0; n <= N; n++) {
     const out = GAIN * (kp * x[0] + kd * x[1]);
     peak = Math.max(peak, out);
     if (Math.abs(out - 1) > .05) settled = n * DT;
-    if (n % EVERY === 0) { y.push(out); acc.push(GAIN * (kp * x[2] + kd * x[3])); }
+    if (n % EVERY === 0) y.push(out);
     const k1 = f(x), k2 = f(add(x, k1, DT / 2)), k3 = f(add(x, k2, DT / 2)), k4 = f(add(x, k3, DT));
     x = x.map((v, i) => v + DT / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
   }
   // Routh-Hurwitz conditions for the closed loop
   const stable = a1 > 0 && A3 * A2 > a1 && a1 * (A3 * A2 - a1) > A3 * A3 * a0;
-  return { y, acc, stable, overshoot: Math.max(0, (peak - 1) * 100), settle: settled >= SPAN - DT ? null : settled };
+  return { y, stable, overshoot: Math.max(0, (peak - 1) * 100), settle: settled >= SPAN - DT ? null : settled };
 }
 
 const kp = $('#kp'), kd = $('#kd'), plot = $('#plot'), beam = $('#beam');
-let run = simulate(+kp.value, +kd.value), anim = 0;
+let run = simulate(+kp.value, +kd.value);
 
-let start = 0; // where the ball is released from; the target is always 1
-// The system is linear, so a release from any point is the step response scaled to that distance.
-const at = i => start + (1 - start) * run.y[i];
-const clip = v => Math.max(-.3, Math.min(2.4, v));
+/* The rig, drawn in a 640 x 384 box. The beam turns about PIVOT; 200 units along it are one metre in the model. */
+const PX = 320, PY = 214, ZERO = 120, UNIT = 200, R = 20, LOW = -.1, HIGH = 2.1, SEAT = -30;
+const SERVO = { x: 466, y: 320, horn: 48, arm: 194 };
+const pins = (x, y, n) => Array.from({ length: n }, (_, i) => `M${x + i * 8} ${y}h4`).join('');
+beam.innerHTML = `
+  <path d="M30 371h580" stroke="var(--line)" stroke-width="3"/>
+  <path d="M320 214 298 370h44z" fill="var(--panel-2)" stroke="var(--line)" stroke-width="2"/>
+  <path class="wire" id="wireIn"/><path class="wire" d="M238 344C290 344 300 356 350 356S400 346 434 346"/>
+  <g class="board"><rect x="96" y="290" width="142" height="80" rx="5" fill="var(--board)"/>
+    <rect x="86" y="302" width="30" height="24" fill="var(--metal)"/><rect x="90" y="340" width="26" height="20" fill="var(--line)"/>
+    <path d="${pins(132, 298, 12)}${pins(148, 362, 10)}" stroke="var(--ground)" stroke-width="8"/>
+    <rect x="152" y="330" width="66" height="16" rx="1" fill="var(--ground)"/><path d="M156 327h60M156 349h60" stroke="var(--metal)" stroke-width="3" stroke-dasharray="3 4"/>
+    <circle cx="136" cy="322" r="5" fill="var(--ground)"/><circle id="led" cx="136" cy="322" r="4" fill="var(--amber)"/></g>
+  <g class="servo"><path d="M424 336h84v8h-84z" fill="var(--servo)"/><rect x="434" y="306" width="64" height="64" rx="4" fill="var(--servo)"/><circle cx="466" cy="320" r="13" fill="var(--panel-2)"/></g>
+  <path id="rod" stroke="var(--metal)" stroke-width="4" stroke-linecap="round"/><path id="horn" stroke="var(--bone)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="466" cy="320" r="4" fill="var(--ground)"/>
+  <g id="tilt"><rect x="-260" y="-10" width="520" height="10" fill="var(--lichen)"/><path d="M260-36v26" stroke="var(--lichen)" stroke-width="5"/>
+    <circle r="6" fill="var(--bone)"/><circle cx="194" cy="-3" r="4" fill="var(--ground)"/><path d="m0-66-9-14h18z" fill="var(--good)"/>
+    <path id="ping" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-280" y="-64" width="6" height="56" fill="var(--board)"/><rect x="-274" y="-60" width="18" height="22" rx="2" fill="var(--metal)"/><rect x="-274" y="-34" width="18" height="22" rx="2" fill="var(--metal)"/>
+    <path d="M-257-58v18M-257-32v18" stroke="var(--ground)" stroke-width="3" stroke-dasharray="2 2"/></g>
+  <path id="shade" stroke="var(--ground)" stroke-width="5" stroke-linecap="round"/>
+  <g id="ball" role="slider" tabindex="0" aria-label="Ball position, target 1. Left and right roll it, up lifts it, down lowers it, Enter lets go." aria-valuemin="-0.1" aria-valuemax="2.1"><circle class="reach" r="56"/><circle class="halo" r="28"/><circle class="body" r="20"/><path class="spin" d="M-12 0h24"/></g>`;
+const ball = $('#ball'), tilt = $('#tilt'), spin = $('.spin');
 
+/* Live state. s: metres along the beam, v: its speed, th and w: servo angle and rate from the same G(s),
+   split as 0.21/s^2 for the ball and 4489/(s^2 + 67s + 4489) for the servo.
+   In the air the ball has its own position and speed in drawing units, falling at 9.81 m/s^2. */
+const b = { s: 1, v: 0, th: 0, w: 0, trust: 1, air: false, x: 0, y: 0, vx: 0, vy: 0, turn: 0 };
+const clampS = v => Math.max(LOW, Math.min(HIGH, v));
+const lean = () => 10 * Math.tanh(b.th * .03) * Math.PI / 180;
+const toBeam = (x, y, a) => [(x - PX) * Math.cos(a) + (y - PY) * Math.sin(a), (y - PY) * Math.cos(a) - (x - PX) * Math.sin(a)];
+const toRoom = (l, h, a) => [PX + l * Math.cos(a) - h * Math.sin(a), PY + l * Math.sin(a) + h * Math.cos(a)];
+const G = 9.81 * UNIT, BOUNCE = .55, STEP = .001;
+let held = null, echo = true, clock = 9, trace = '', pen = false;
+
+function advance() {
+  let a = lean();
+  if (b.air && !held) {
+    b.vy += G * STEP; b.x += b.vx * STEP; b.y += b.vy * STEP; b.turn += b.vx * STEP / R;
+    if (b.x < 100 || b.x > 540) { b.x = Math.max(100, Math.min(540, b.x)); b.vx *= -.4; }
+    const [l, h] = toBeam(b.x, b.y, a);
+    if (h > SEAT) {
+      let along = b.vx * Math.cos(a) + b.vy * Math.sin(a), into = b.vy * Math.cos(a) - b.vx * Math.sin(a);
+      along *= .9; into *= -BOUNCE;
+      if (into > -70) { b.air = false; b.s = clampS((l + PX - ZERO) / UNIT); b.v = along / UNIT; }
+      else { [b.x, b.y] = toRoom(l, SEAT, a); b.vx = along * Math.cos(a) - into * Math.sin(a); b.vy = along * Math.sin(a) + into * Math.cos(a); }
+    }
+  }
+  // the ultrasonic sensor only sees the ball near the beam
+  let s = b.s, v = b.v; echo = true;
+  if (b.air) { const [l, h] = toBeam(b.x, b.y, a); s = (l + PX - ZERO) / UNIT; v = b.vx / UNIT; echo = h > SEAT - 36; }
+  b.trust = echo ? Math.min(1, b.trust + STEP / .35) : 0; // ease back in once the echo returns, so the beam never snaps
+  const u = b.trust * (+kp.value * (1 - s) - +kd.value * v);
+  b.w += (4489 * (u - b.th) - 67 * b.w) * STEP; b.th += b.w * STEP;
+  if (!b.air && !held) {
+    b.v += .21 * b.th * STEP; b.s += b.v * STEP; b.turn += b.v * STEP * UNIT / R;
+    if (b.s < LOW || b.s > HIGH) { b.s = clampS(b.s); b.v *= -.35; }
+  }
+}
+
+/* Where the hand is pulling the ball. A small dead zone keeps it on the beam while it slides sideways. */
+function carry(dt) {
+  const a = lean(), [l0, h0] = toBeam(held.x, held.y, a);
+  const l = Math.max(LOW * UNIT + ZERO - PX, Math.min(HIGH * UNIT + ZERO - PX, l0)), up = Math.max(0, SEAT - h0 - 16);
+  const [ox, oy] = [b.x, b.y];
+  [b.x, b.y] = toRoom(l, SEAT - up, a); b.y = Math.max(24, b.y);
+  b.air = up > 0; b.s = (l + PX - ZERO) / UNIT;
+  const k = 1 - Math.exp(-dt / .06);
+  const lim = (n, m) => Math.max(-m, Math.min(m, n));
+  b.vx += (lim((b.x - ox) / dt, 700) - b.vx) * k; b.vy += (lim((b.y - oy) / dt, 700) - b.vy) * k;
+  b.v = lim(b.vx / UNIT, 2.5); b.turn += (b.x - ox) / R;
+}
+
+let T = null;
 function drawPlot() {
-  const W = plot.clientWidth, H = 270, L = 48, B = 40, T = 14, r = 18;
+  const W = plot.clientWidth, H = 270, L = 48, B = 40, top = 14, r = 18;
   plot.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const X = t => L + t / SPAN * (W - L - r), Y = v => T + (2.4 - v) / 2.7 * (H - T - B);
-  const path = run.y.map((v, i) => `${i ? 'L' : 'M'}${X(i * DT * EVERY).toFixed(1)} ${Y(clip(at(i))).toFixed(1)}`).join('');
-  const limit = 1 + .2 * (1 - start), near = Math.abs(1 - start) < .15;
+  const X = t => L + Math.min(t, SPAN) / SPAN * (W - L - r), Y = v => top + (2.4 - Math.max(-.3, Math.min(2.4, v))) / 2.7 * (H - top - B);
+  T = { X, Y };
+  const path = run.y.map((v, i) => `${i ? 'L' : 'M'}${X(i * DT * EVERY).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
   let s = `<rect x="${L}" y="${Y(1.05)}" width="${W - L - r}" height="${Y(.95) - Y(1.05)}" fill="var(--good)" opacity=".22"/>`;
   for (const v of [0, 1, 2]) s += `<path d="M${L} ${Y(v)}H${W - r}" stroke="var(--line)"/><text x="${L - 10}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
-  if (!near) s += `<path d="M${L} ${Y(limit)}H${W - r}" stroke="var(--rust)" stroke-dasharray="5 5"/><text x="${W - r}" y="${Y(limit) + (start < 1 ? -8 : 20)}" text-anchor="end">20% overshoot limit</text>`;
+  s += `<path d="M${L} ${Y(1.2)}H${W - r}" stroke="var(--rust)" stroke-dasharray="5 5"/><text x="${W - r}" y="${Y(1.2) - 8}" text-anchor="end">20% overshoot limit</text>`;
   for (const t of [0, 2, 4, 6, 8]) s += `<text x="${X(t)}" y="${H - 14}" text-anchor="middle">${t} s</text>`;
-  s += `<path d="${path}" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linejoin="round"/><circle id="dot" r="6" fill="var(--bone)"/>`;
-  plot.innerHTML = s;
-  plot._at = i => $('#dot').setAttribute('transform', `translate(${X(i * DT * EVERY)} ${Y(clip(at(i)))})`);
+  s += `<path d="${path}" fill="none" stroke="var(--lichen)" stroke-width="2" stroke-dasharray="2 4"/><path id="live" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linejoin="round"/><circle id="dot" r="6" fill="var(--bone)"/>`;
+  plot.innerHTML = s; trace = ''; pen = false;
 }
 
-beam.innerHTML = `
-  <path d="M320 104 296 150h48z" fill="var(--panel-2)" stroke="var(--line)" stroke-width="2"/><path d="M230 151h180" stroke="var(--line)" stroke-width="3"/>
-  <g id="tilt"><rect x="60" y="94" width="520" height="10" fill="var(--lichen)"/><path d="M60 78v26M580 78v26" stroke="var(--lichen)" stroke-width="5"/>
-  <path d="M320 94v10" stroke="var(--ground)" stroke-width="4"/><path d="m320 34-9-14h18z" fill="var(--good)"/>
-  <g id="ball" role="slider" tabindex="0" aria-label="Ball position, target 1" aria-valuemin="-0.1" aria-valuemax="2.1"><circle class="halo" cy="74" r="28"/><circle class="reach" cy="74" r="46"/><circle class="body" cy="74" r="20"/><path class="spin" d="M-12 74h24"/></g></g>`;
-const ball = $('#ball'), tilt = $('#tilt');
-const LOW = -.1, HIGH = 2.1, pos = v => 120 + Math.max(LOW, Math.min(HIGH, v)) * 200;
-function place(v, lean) {
-  const x = pos(v);
-  ball.setAttribute('transform', `translate(${x})`);
-  ball.querySelector('.spin').setAttribute('transform', `rotate(${x * 180 / Math.PI / 20} 0 74)`);
-  tilt.setAttribute('transform', `rotate(${Math.max(-9, Math.min(9, lean)).toFixed(2)} 320 104)`);
-  ball.setAttribute('aria-valuenow', Math.max(LOW, Math.min(HIGH, v)).toFixed(2));
-}
-let index = 0;
-function pose(i) { index = i; place(at(i), run.acc[i] * (1 - start) * .9); plot._at(i); }
-function play() {
-  cancelAnimationFrame(anim);
-  const last = run.y.length - 1;
-  if (calm.matches) return pose(last);
-  const t0 = performance.now();
-  const step = now => { const i = Math.min(last, Math.max(0, Math.floor((now - t0) / 1000 / (DT * EVERY)))); pose(i); if (i < last) anim = requestAnimationFrame(step); };
-  pose(0); anim = requestAnimationFrame(step);
+const said = {};
+const say = (id, text) => { if (said[id] !== text) $(id).textContent = said[id] = text; };
+let spoke = 0;
+function draw(now) {
+  const a = lean(), deg = a * 180 / Math.PI;
+  if (!b.air) [b.x, b.y] = toRoom(b.s * UNIT + ZERO - PX, SEAT, a);
+  const [l, h] = toBeam(b.x, b.y, a), s = (l + PX - ZERO) / UNIT;
+  tilt.setAttribute('transform', `translate(${PX} ${PY}) rotate(${deg.toFixed(3)})`);
+  ball.setAttribute('transform', `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)})`);
+  spin.setAttribute('transform', `rotate(${(b.turn * 180 / Math.PI).toFixed(1)})`);
+  const half = Math.max(4, 15 - (SEAT - h) * .07), [p, q] = [toRoom(l - half, -8, a), toRoom(l + half, -8, a)];
+  $('#shade').setAttribute('d', `M${p.join(' ')}L${q.join(' ')}`);
+  // servo horn and push rod: the horn tip sits where the horn's circle meets the rod's
+  const [ex, ey] = toRoom(SERVO.arm, -3, a), dx = ex - SERVO.x, dy = ey - SERVO.y, d = Math.hypot(dx, dy), rod = SERVO.y - PY + 3;
+  const m = (SERVO.horn ** 2 - rod ** 2 + d * d) / (2 * d), n = Math.sqrt(Math.max(0, SERVO.horn ** 2 - m * m));
+  const tx = SERVO.x + (m * dx - n * dy) / d, ty = SERVO.y + (m * dy + n * dx) / d;
+  $('#horn').setAttribute('d', `M${SERVO.x} ${SERVO.y}L${tx} ${ty}`); $('#rod').setAttribute('d', `M${tx} ${ty}L${ex} ${ey}`);
+  const [cx, cy] = toRoom(-277, -8, a);
+  $('#wireIn').setAttribute('d', `M${cx} ${cy}C${cx - 14} ${cy + 70} 60 270 132 294`);
+  // sound pulse: out to the ball and back, or out along the empty beam
+  const reach = echo ? Math.max(12, l + 256 - R) : 500, go = awake ? (now / 1000 * 620) % (reach * (echo ? 2 : 1)) : reach * .55;
+  const back = go > reach, far = back ? 2 * reach - go : go, hgt = 7 + far * .025, bow = back ? -6 : 6;
+  $('#ping').setAttribute('d', [0, 11, 22].filter(o => far - o > 4).map(o => `M${-254 + far - o} ${SEAT - 6 - hgt}q${bow} ${hgt} 0 ${2 * hgt}`).join(''));
+  $('#ping').setAttribute('opacity', echo ? .9 : Math.max(0, .8 - far / 600));
+  $('#led').setAttribute('opacity', echo ? 1 : .15);
+  if (T) {
+    if (clock <= SPAN && !held) { if (echo) { trace += `${pen ? 'L' : 'M'}${T.X(clock).toFixed(1)} ${T.Y(s).toFixed(1)}`; pen = true; } else pen = false; $('#live').setAttribute('d', trace); }
+    $('#dot').setAttribute('transform', `translate(${T.X(held ? 0 : clock)} ${T.Y(s)})`); $('#dot').setAttribute('opacity', echo ? 1 : .35);
+  }
+  if (now - spoke > 120 || !awake) {
+    spoke = now;
+    say('#rSense', echo ? Math.round((s + .32) * 100 - 10) + ' cm' : 'No echo');
+    say('#rBrain', !echo ? 'Keep level' : Math.abs(deg) < .25 ? 'Balanced' : deg > 0 ? 'Tilt right' : 'Tilt left');
+    say('#rServo', Math.round(90 + Math.atan2(ty - SERVO.y, tx - SERVO.x) * 180 / Math.PI) + '°');
+    ball.setAttribute('aria-valuenow', clampS(s).toFixed(2)); ball.setAttribute('aria-valuetext', s.toFixed(2) + (echo ? '' : ', lifted off the beam'));
+  }
 }
 
-/* Catch the ball at any moment, drag it, let go */
-let held = null;
-const along = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(beam.getScreenCTM().inverse()); return (p.x - 120) / 200; };
-function hold(v) {
-  start = Math.max(LOW, Math.min(HIGH, v));
-  place(start, (1 - start) * 5); // the beam leans, trying to bring the ball back
-  drawPlot(); plot._at(0);
+/* Runs only while something is moving and the bench is on screen */
+let awake = false, seen = false, last = 0, owed = 0;
+function frame(now) {
+  if (!awake) return;
+  const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)); last = now;
+  if (held) carry(dt);
+  for (owed += dt; owed >= STEP; owed -= STEP) advance();
+  if (!held) clock += dt;
+  const still = !held && !b.air && clock > SPAN && Math.abs(b.v) < .002 && Math.abs(b.s - 1) < .004 && Math.abs(b.th) < .15;
+  if (still || !seen) awake = false;
+  draw(now);
+  if (awake) requestAnimationFrame(frame);
 }
+function wake() { if (!awake && seen) { awake = true; last = performance.now(); requestAnimationFrame(frame); } }
+const begin = () => { clock = 0; trace = ''; pen = false; };
+function drop() { // let the ball fall from above the zero mark
+  held = null; ball.classList.remove('held');
+  Object.assign(b, { air: true, x: ZERO, y: 70, vx: 0, vy: 0, trust: 0 }); begin(); wake();
+}
+
+/* Catch the ball at any moment, move it, lift it, throw it */
+const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(beam.getScreenCTM().inverse());
+const grab = o => { held = o; begin(); $('#live').setAttribute('d', ''); ball.classList.add('held'); wake(); };
+const letGo = () => { held = null; ball.classList.remove('held'); begin(); wake(); };
+// Without this a phone takes the touch as a page scroll
+ball.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 ball.addEventListener('pointerdown', e => {
-  e.preventDefault(); ball.focus({ preventScroll: true }); cancelAnimationFrame(anim); ball.setPointerCapture(e.pointerId);
-  const v = Math.max(LOW, Math.min(HIGH, at(index)));
-  held = along(e) - v; ball.classList.add('held'); hold(v);
+  if (e.button || held?.id !== undefined) return;
+  e.preventDefault(); ball.focus({ preventScroll: true }); clearTimeout(rest);
+  const p = point(e); grab({ id: e.pointerId, x: b.x, y: b.y, dx: b.x - p.x, dy: b.y - p.y });
 });
-ball.addEventListener('pointermove', e => { if (held !== null) hold(along(e) - held); });
-const release = () => { if (held === null) return; held = null; ball.classList.remove('held'); play(); };
-ball.addEventListener('pointerup', release);
-ball.addEventListener('pointercancel', release);
-let settle = 0;
+addEventListener('pointermove', e => { if (held?.id === e.pointerId) { const p = point(e); held.x = p.x + held.dx; held.y = p.y + held.dy; } });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (held?.id === e.pointerId) letGo(); });
+let rest = 0;
 ball.addEventListener('keydown', e => {
-  const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-  if (!dir) return;
-  e.preventDefault(); cancelAnimationFrame(anim);
-  hold((settle ? start : at(index)) + dir * .1);
-  clearTimeout(settle); settle = setTimeout(() => { settle = 0; play(); }, 600);
+  if ((e.key === 'Enter' || e.key === ' ') && held) { e.preventDefault(); clearTimeout(rest); return letGo(); }
+  const by = { ArrowRight: [20, 0], ArrowLeft: [-20, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[e.key];
+  if (!by || held?.id !== undefined) return;
+  e.preventDefault();
+  if (!held) grab({ x: b.x, y: b.y });
+  held.x = Math.max(100, Math.min(540, held.x + by[0])); held.y = Math.max(24, Math.min(PY + SEAT, held.y + by[1]));
+  clearTimeout(rest); rest = setTimeout(letGo, 900);
 });
+
 function mark(id, ok, text) { const el = $(id); el.className = ok ? 'pass' : 'miss'; el.querySelector('dd').textContent = text; }
-function tune(go = true) {
+function tune() {
   const p = +kp.value, d = +kd.value;
   $('#kpOut').textContent = p.toFixed(2); $('#kdOut').textContent = d.toFixed(2);
   run = simulate(p, d);
@@ -150,23 +251,28 @@ function tune(go = true) {
     : 'Stable, but too slow to settle. Try more Kp or more Kd.';
   if ($('#verdict').textContent !== v) $('#verdict').textContent = v;
   $$('.presets [data-kp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.kp === p && +b.dataset.kd === d));
-  drawPlot(); go ? play() : pose(0);
+  drawPlot(); draw(performance.now());
 }
+// A gain change acts on the ball straight away; if it is already at rest, drop it again to show the difference
+const retune = () => { const idle = !awake; tune(); if (!held) idle ? drop() : begin(); };
 for (const s of [kp, kd]) {
-  s.addEventListener('input', () => tune());
+  s.addEventListener('input', retune);
   s.addEventListener('keydown', e => {
     const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-    if (dir) { e.preventDefault(); s.value = +s.value + dir * .5; tune(); }
+    if (dir) { e.preventDefault(); s.value = +s.value + dir * .5; retune(); }
   });
 }
-$$('.presets [data-kp]').forEach(b => b.addEventListener('click', () => { kp.value = b.dataset.kp; kd.value = b.dataset.kd; tune(); }));
-$('#replay').addEventListener('click', () => { start = 0; drawPlot(); play(); });
-tune(false);
-// drop the ball the first time the bench comes into view
-const once = new IntersectionObserver(([e]) => { if (e.isIntersecting) { once.disconnect(); play(); } }, { threshold: .4 });
-once.observe($('.bench-view'));
+$$('.presets [data-kp]').forEach(b => b.addEventListener('click', () => { kp.value = b.dataset.kp; kd.value = b.dataset.kd; tune(); drop(); }));
+$('#replay').addEventListener('click', drop);
+tune();
+// The first drop plays by itself, unless the visitor asked for less motion. Anything they start always plays.
+let first = !calm.matches;
+new IntersectionObserver(([e]) => {
+  seen = e.isIntersecting;
+  if (e.intersectionRatio >= .4 && first) { first = false; drop(); } else if (seen && clock < 9) wake();
+}, { threshold: [0, .4] }).observe($('.bench-view'));
 let plotWidth = plot.clientWidth;
-addEventListener('resize', () => { if (plot.clientWidth !== plotWidth) { plotWidth = plot.clientWidth; tune(false); } });
+addEventListener('resize', () => { if (plot.clientWidth !== plotWidth) { plotWidth = plot.clientWidth; drawPlot(); draw(performance.now()); } });
 
 /* Listen mode, and the scroll progress ring around its button */
 $('#listen').addEventListener('click', e => {

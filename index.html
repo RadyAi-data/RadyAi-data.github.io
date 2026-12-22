@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Doto:wght@700;900&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
@@ -192,11 +192,17 @@
   <section class="bench-section" id="workbench">
     <div class="wrap">
       <h2>Workbench</h2>
-      <p class="intro">This is the ball and beam model from my control project, running live. Grab the ball, drag it along the beam and let go to see the controller bring it back. Then adjust the two gains until it settles within both targets.</p>
+      <p class="intro">This is the ball and beam model from my control project, running live. Roll the ball along the beam, or lift it up and drop it, and the controller brings it back to the middle. Then adjust the two gains until the step test meets both targets.</p>
       <div class="bench">
         <div class="bench-view">
-          <svg id="beam" viewBox="0 0 640 170" role="group" aria-label="Ball on a tilting beam"></svg>
-          <svg id="plot" role="img" aria-label="Ball position over eight seconds"></svg>
+          <svg id="beam" viewBox="0 0 640 384" role="group" aria-label="Ball on a tilting beam, with an ultrasonic sensor, an Arduino and a servo motor"></svg>
+          <dl class="loop">
+            <div><dt>Ultrasonic sensor</dt><dd id="rSense"></dd></div>
+            <div><dt>Arduino</dt><dd id="rBrain"></dd></div>
+            <div><dt>Servo motor</dt><dd id="rServo"></dd></div>
+          </dl>
+          <svg id="plot" role="img" aria-label="Ball position over eight seconds, beside the step test"></svg>
+          <p class="key"><span class="mine">Your ball</span><span class="test">Step test from the report</span></p>
         </div>
         <div class="bench-controls">
           <div class="gain"><label for="kp">Proportional gain, Kp</label><output id="kpOut" for="kp"></output><input id="kp" type="range" min="1" max="60" step="0.01" value="31.69"></div>
@@ -207,13 +213,14 @@
             <button type="button" data-kp="25.69" data-kd="17.48">Tuned design</button>
           </div>
           <dl class="readout">
-            <div id="rOver"><dt>Overshoot, target 20% or less</dt><dd></dd></div>
-            <div id="rSettle"><dt>Settling time, target 2.5 s or less</dt><dd></dd></div>
+            <div id="rOver"><dt>Step test overshoot, target 20% or less</dt><dd></dd></div>
+            <div id="rSettle"><dt>Step test settling time, target 2.5 s or less</dt><dd></dd></div>
           </dl>
           <p id="verdict" role="status"></p>
           <button class="btn" type="button" id="replay">Drop the ball again</button>
         </div>
       </div>
+      <p class="aside">The sensor measures how far away the ball is, the Arduino works out the correction, and the servo tilts the beam. My project modelled and tested this in MATLAB and Simulink. The hardware here is drawn to show how it would be wired.</p>
       <noscript><p>The workbench needs JavaScript to run.</p></noscript>
     </div>
   </section>
@@ -301,7 +308,7 @@
 </dialog>
 
 <script src="scene.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 <script src="campus-data.js"></script>
 <script src="campus.js"></script>
 </body>

@@ -9,6 +9,9 @@
   --on-amber: #1b1a10;
   --rust: #ec8a62;
   --good: #a9cf86;
+  --board: #2b7c78;
+  --servo: #41719b;
+  --metal: #c6ccc1;
   --paper: #cfc8ae;
   --paper-ink: #29271c;
   --display: "Doto", "Courier New", monospace;
@@ -27,6 +30,9 @@ body.listen {
   --on-amber: #161716;
   --rust: #a5a9a3;
   --good: #a5a9a3;
+  --board: #50544f;
+  --servo: #5d615c;
+  --metal: #8d918b;
   --paper: #2b2d2b;
   --paper-ink: #9da29b;
 }
@@ -267,7 +273,11 @@ dialog form { margin-top: 1rem; }
 @keyframes inspect { from { opacity: 0; translate: 10px 0; } }
 
 /* The ball */
-#ball { cursor: grab; touch-action: none; outline: none; }
+#beam { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#beam #ping, #beam #shade { pointer-events: none; fill: none; }
+#beam .wire { fill: none; stroke: var(--rust); stroke-width: 3; }
+#ball, #ball * { touch-action: none; }
+#ball { cursor: grab; outline: none; }
 #ball.held { cursor: grabbing; }
 #ball .reach { fill: transparent; }
 #ball .body { fill: var(--amber); }
@@ -276,3 +286,14 @@ dialog form { margin-top: 1rem; }
 #ball:hover .halo { opacity: 1; }
 #ball.held .halo { opacity: 1; stroke: var(--bone); }
 #ball:focus-visible .halo { opacity: 1; stroke: var(--bone); stroke-width: 4; stroke-dasharray: none; }
+
+/* Sensor, Arduino and servo readings */
+.loop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.loop div { padding: .75rem 1rem; }
+.loop div + div { border-left: 1px solid var(--line); }
+.loop dt { color: var(--lichen); font-size: 1rem; line-height: 1.25; }
+.loop dd { font-weight: 600; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: 0 1rem .9rem; color: var(--lichen); }
+.key span::before { content: ""; display: inline-block; width: 1.6rem; margin-right: .5rem; vertical-align: middle; border-top: 3px solid var(--amber); }
+.key .test::before { border-top: 2px dotted var(--lichen); }
+@media (max-width: 720px) { .loop div { padding: .6rem .6rem; display: flex; flex-direction: column; justify-content: space-between; } .loop dd { font-size: 1rem; } }
