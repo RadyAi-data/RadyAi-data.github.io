@@ -4,7 +4,7 @@
   let on = true; try { on = localStorage.getItem('sound') !== 'off'; } catch {}
   let ctx, out, hiss;
   function rig(ac) {
-    const n = ac.sampleRate, noise = ac.createBuffer(1, n * .1, n), a = noise.getChannelData(0);
+    const n = ac.sampleRate, noise = ac.createBuffer(1, n * 1.3, n), a = noise.getChannelData(0);
     for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
     const room = ac.createBuffer(2, n * .55, n);
     for (let ch = 0; ch < 2; ch++) { const d = room.getChannelData(ch); let low = 0; for (let i = 0; i < d.length; i++) { low += (Math.random() * 2 - 1 - low) * .22; d[i] = low * (1 - i / d.length) ** 3.2; } }
@@ -34,12 +34,18 @@
       tone(ac, to, t, 'sine', 165 * k, 62 * k, .85, .17); tick(ac, to, noise, t + .062, 1900 * k, .28, .02); tone(ac, to, t + .062, 'sine', 230 * k, 150 * k, .22, .08);
     }
   }
-  window.menuSound = { rig, press }; // lets the sound be measured
+  // A soft breath of wind for moving between sections
+  function gust(ac, to, noise, t) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.Q.value = .6;
+    f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(820, t + .35); f.frequency.linearRampToValueAtTime(240, t + .95);
+    g.gain.setValueAtTime(.0008, t); g.gain.linearRampToValueAtTime(.09, t + .32); g.gain.linearRampToValueAtTime(.0008, t + .95); s.connect(f).connect(g).connect(to); s.start(t); s.stop(t + 1);
+  }
+  window.menuSound = { rig, press, gust, breeze: () => { if (on && ctx) gust(ctx, out, hiss, ctx.currentTime + .05); } };
   const ready = () => { if (!on) return; if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC({ latencyHint: 'interactive' }); [out, hiss] = rig(ctx); } if (ctx.state !== 'running') ctx.resume(); };
   addEventListener('pointerdown', ready, { capture: true, passive: true });
   document.addEventListener('click', e => {
     const el = e.target.closest?.('button, .btn, .menu a, .bar a, .campus canvas'); if (!el || el === btn || !on) return;
-    ready(); if (ctx) press(ctx, out, hiss, ctx.currentTime + .004, el.matches('.btn, .menu a, .listen-btn') ? 'main' : 'light');
+    ready(); if (ctx) press(ctx, out, hiss, ctx.currentTime + .004, el.matches('.btn, .menu a, .listen-btn, #guide') ? 'main' : 'light');
   }, true);
   const show = () => { btn.setAttribute('aria-pressed', on); btn.title = on ? 'Turn button sounds off' : 'Turn button sounds on'; };
   btn.addEventListener('click', () => {

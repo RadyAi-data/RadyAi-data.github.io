@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Doto:wght@700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
@@ -298,6 +298,17 @@
   </p>
 </footer>
 
+<div class="guide-spot">
+  <p id="guideHint" hidden>Got a question?</p>
+  <button type="button" id="guide" aria-label="Ask the guide about Omar" aria-expanded="false" aria-controls="guidePanel"><span class="survivor"></span></button>
+</div>
+<section id="guidePanel" role="dialog" aria-label="Ask about Omar" hidden>
+  <header><span class="face"><span class="survivor"></span></span><h2>Ask about Omar</h2><button type="button" id="guideShut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div id="guideLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+  <div id="guideChips"></div>
+  <form id="guideForm"><label class="sr" for="guideInput">Your question</label><input id="guideInput" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button class="btn" type="submit">Ask</button></form>
+</section>
+
 <button type="button" class="sound-btn" id="sound" aria-label="Button sounds" aria-pressed="true">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12.5h4.5L17 7v18l-6.5-5.5H6z"/><path class="waves" d="M20.5 12a6 6 0 0 1 0 8M23.5 9a10 10 0 0 1 0 14"/><path class="mute" d="m21 13 6 6m0-6-6 6"/></svg>
 </button>
@@ -312,10 +323,13 @@
   <form method="dialog"><button class="btn">Close</button></form>
 </dialog>
 
-<script src="scene.js?v=3"></script>
-<script src="spores.js?v=3"></script>
-<script src="sound.js?v=3"></script>
+<script src="scene.js?v=5"></script>
+<script src="spores.js?v=5"></script>
+<script src="sound.js?v=5"></script>
+<script src="breeze.js?v=5"></script>
+<script src="guide-answers.js?v=5"></script>
 <script src="script.js?v=2"></script>
+<script src="guide.js?v=5"></script>
 <script src="campus-data.js"></script>
 <script src="campus.js"></script>
 </body>
